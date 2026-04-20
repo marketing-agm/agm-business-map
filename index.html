@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGM Real Estate Group - Business Development</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css' rel='stylesheet' />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a1a1a;
+            --accent: #000000;
+            --bg: #fafafa;
+            --card-bg: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #6b6b6b;
+            --border: #e5e5e5;
+            --news: #1976d2;
+            --transaction: #388e3c;
+            --development: #f57c00;
+            --acquisition: #7b1fa2;
+            --lease: #00838f;
+            --portfolio: #5d4037;
+            --disposition: #00695c;
+        }
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow: hidden;
+            height: 100vh;
+        }
+        .container { 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .logo {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .logo span {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+        .region-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .region-badge .pin-icon {
+            color: #d32f2f;
+        }
+
+        /* ADMIN TOGGLE */
+        .admin-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .admin-toggle:hover {
+            border-color: var(--primary);
+        }
+        .admin-toggle.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* TOOLBAR */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+        }
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* FILTER CHIPS */
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+            color: var(--text);
+        }
+        .filter-chip:hover {
+            border-color: #999;
+            background: #f8f8f8;
+        }
+        .filter-chip.active {
+            border-color: var(--chip-color, var(--accent));
+            background: var(--chip-color, var(--accent));
+            color: white;
+        }
+        .filter-chip .chip-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--chip-color, var(--accent));
+        }
+        .filter-chip.active .chip-dot {
+            background: white;
+        }
+        .filter-chip[data-category="news"] { --chip-color: var(--news); }
+        .filter-chip[data-category="transaction"] { --chip-color: var(--transaction); }
+        .filter-chip[data-category="development"] { --chip-color: var(--development); }
+        .filter-chip[data-category="acquisition"] { --chip-color: var(--acquisition); }
+        .filter-chip[data-category="lease"] { --chip-color: var(--lease); }
+        .filter-chip[data-category="portfolio"] { --chip-color: var(--portfolio); }
+        .filter-chip[data-category="disposition"] { --chip-color: var(--disposition); }
+
+        .results-indicator { 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem; 
+            color: var(--text-light); 
+            font-weight: 500; 
+            white-space: nowrap;
+        }
+        .results-number { 
+            color: var(--accent); 
+            font-weight: 700; 
+            font-size: 1.05rem; 
+            margin-right: 4px; 
+        }
+
+        /* ADMIN CONTROLS */
+        .admin-controls {
+            display: none;
+            gap: 8px;
+        }
+        .admin-controls.active {
+            display: flex;
+        }
+        .admin-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+        }
+        .admin-btn:hover {
+            border-color: var(--primary);
+        }
+        .admin-btn.primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .admin-btn.primary:hover {
+            background: #333;
+            border-color: #333;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* MAP CONTAINER */
+        .map-container {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            position: relative;
+            background: #e8e8e8;
+        }
+        #map {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #map.pin-mode {
+            cursor: crosshair !important;
+        }
+        .map-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* PIN MODE INDICATOR */
+        .pin-mode-indicator {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            padding: 12px 20px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .pin-mode-indicator.active {
+            display: block;
+        }
+
+        /* TEMPORARY PIN MARKER */
+        .temp-pin-marker {
+            width: 40px;
+            height: 40px;
+            background: #ff6b6b;
+            border: 4px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 420px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .sidebar-title {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .sidebar-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .sidebar-content::-webkit-scrollbar { width: 6px; }
+        .sidebar-content::-webkit-scrollbar-track { background: #f1f1f1; }
+        .sidebar-content::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        /* PROPERTY CARDS */
+        .property-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        .property-card:hover {
+            border-color: var(--border);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .property-card.active {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .property-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .property-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .property-address {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .category-badge.news { background: var(--news); }
+        .category-badge.transaction { background: var(--transaction); }
+        .category-badge.development { background: var(--development); }
+        .category-badge.acquisition { background: var(--acquisition); }
+        .category-badge.lease { background: var(--lease); }
+        .category-badge.portfolio { background: var(--portfolio); }
+        .category-badge.disposition { background: var(--disposition); }
+
+        /* ADMIN CARD CONTROLS */
+        .card-admin-controls {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: none;
+            gap: 6px;
+        }
+        .admin-mode .card-admin-controls {
+            display: flex;
+        }
+        .card-admin-btn {
+            padding: 6px 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .card-admin-btn:hover {
+            border-color: var(--primary);
+        }
+        .card-admin-btn.delete {
+            border-color: #d32f2f;
+            color: #d32f2f;
+        }
+        .card-admin-btn.delete:hover {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .property-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        .property-description {
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.5;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .property-date {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 10px;
+        }
+
+        /* MAP POPUP */
+        .mapboxgl-popup-content {
+            padding: 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        .mapboxgl-popup-close-button {
+            width: 28px;
+            height: 28px;
+            font-size: 20px;
+            line-height: 28px;
+            padding: 0;
+            color: #666;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            right: 8px;
+            top: 8px;
+            transition: all 0.2s ease;
+        }
+        .mapboxgl-popup-close-button:hover {
+            background: #f5f5f5;
+            color: #000;
+        }
+        .map-popup {
+            width: 280px;
+            padding: 16px;
+        }
+        .map-popup .popup-category {
+            margin-bottom: 10px;
+        }
+        .map-popup .popup-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .map-popup .popup-address {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+        .map-popup .popup-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .map-popup .popup-stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            margin-bottom: 2px;
+        }
+        .map-popup .popup-stat-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .map-popup .popup-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+        }
+        .map-popup .popup-btn:hover {
+            background: #333;
+        }
+
+        /* MAP STYLE SWITCHER */
+        .map-style-switcher {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        .map-style-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 16px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-light);
+            border-right: 1px solid var(--border);
+        }
+        .map-style-btn:last-child {
+            border-right: none;
+        }
+        .map-style-btn:hover {
+            background: var(--bg);
+        }
+        .map-style-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+        .map-style-btn .style-icon {
+            font-size: 1.2rem;
+        }
+        .map-style-btn.active .style-icon {
+            filter: brightness(0) invert(1);
+        }
+
+        /* CUSTOM MARKERS */
+        .custom-marker {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            border: 3px solid white;
+        }
+        .custom-marker:hover {
+            transform: scale(1.15);
+        }
+        .custom-marker.news { background: var(--news); }
+        .custom-marker.transaction { background: var(--transaction); }
+        .custom-marker.development { background: var(--development); }
+        .custom-marker.acquisition { background: var(--acquisition); }
+        .custom-marker.lease { background: var(--lease); }
+        .custom-marker.portfolio { background: var(--portfolio); }
+        .custom-marker.disposition { background: var(--disposition); }
+
+        /* NO RESULTS */
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        .no-results h3 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            transition: all 0.2s ease;
+        }
+        .modal-close:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .modal-btn.cancel {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .modal-btn.cancel:hover {
+            border-color: var(--primary);
+        }
+        .modal-btn.submit {
+            background: var(--accent);
+            border: 2px solid var(--accent);
+            color: white;
+        }
+        .modal-btn.submit:hover {
+            background: #333;
+            border-color: #333;
+        }
+
+        /* LOADING SPINNER */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* PROPERTY DETAIL OVERLAY */
+        .property-detail-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .property-detail-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .property-detail-overlay.active .detail-content {
+            transform: translateY(0);
+        }
+        .detail-content {
+            min-height: 100%;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .detail-back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1010;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .detail-back-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-2px);
+        }
+        .detail-back-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        .detail-hero {
+            position: relative;
+            width: 100%;
+            height: 45vh;
+            min-height: 300px;
+            max-height: 450px;
+            overflow: hidden;
+        }
+        .detail-hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .detail-hero-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70%;
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%);
+        }
+        .detail-hero-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 32px 40px;
+            color: white;
+        }
+        .detail-hero-badge {
+            margin-bottom: 12px;
+        }
+        .detail-hero-badge .category-badge {
+            font-size: 0.7rem;
+            padding: 5px 12px;
+        }
+        .detail-hero-title {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+        .detail-hero-address {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .detail-hero-address svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0.8;
+        }
+        .detail-body {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 40px 40px;
+        }
+        .detail-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .detail-card:hover {
+            border-color: var(--border);
+        }
+        .detail-stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .detail-stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .detail-stat-chip .stat-icon {
+            font-size: 1rem;
+        }
+        .detail-stat-chip .stat-label {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+        .detail-stat-chip .stat-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .detail-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .detail-card-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .detail-card-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        .detail-description {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        .detail-description p {
+            margin-bottom: 12px;
+        }
+        .detail-description p:last-child {
+            margin-bottom: 0;
+        }
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .detail-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-info-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        .detail-info-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        .detail-card.notes {
+            background: white;
+            border: 2px solid #fbc02d;
+        }
+        .detail-card.notes .detail-card-title {
+            color: #f57f17;
+        }
+        .detail-notes-content {
+            font-size: 0.85rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .detail-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .detail-action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .detail-action-btn.primary {
+            background: var(--accent);
+            color: white;
+            border: 2px solid var(--accent);
+        }
+        .detail-action-btn.primary:hover {
+            background: #333;
+            border-color: #333;
+        }
+        .detail-action-btn.secondary {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        .detail-action-btn.secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .detail-action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 900px) {
+            .container { padding: 12px; }
+            .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; max-height: 50vh; }
+            .map-container { min-height: 300px; }
+            .filter-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+            .filter-chip { white-space: nowrap; flex-shrink: 0; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar-left, .toolbar-right { width: 100%; }
+            .toolbar-right { justify-content: center; }
+            .detail-back-btn {
+                top: 16px;
+                left: 16px;
+                padding: 10px 14px;
+            }
+            .detail-back-btn span {
+                display: none;
+            }
+            .detail-hero {
+                height: 35vh;
+                min-height: 250px;
+            }
+            .detail-hero-content {
+                padding: 24px;
+            }
+            .detail-hero-title {
+                font-size: 1.5rem;
+            }
+            .detail-hero-address {
+                font-size: 0.85rem;
+            }
+            .detail-body {
+                padding: 20px 16px 32px;
+            }
+            .detail-stats-row {
+                flex-wrap: wrap;
+            }
+            .detail-stat-chip {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            .detail-card {
+                padding: 16px;
+            }
+            .detail-info-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .detail-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .detail-hero {
+                height: 30vh;
+                min-height: 200px;
+            }
+            .detail-hero-title {
+                font-size: 1.3rem;
+            }
+            .detail-stats-row {
+                gap: 8px;
+            }
+            .detail-stat-chip {
+                flex: 1 1 calc(50% - 4px);
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">AGM Real Estate <span>| Business Development</span></div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <div class="region-badge">
+                    <span class="pin-icon">📍</span>
+                    <span>Downtown Kirkland, WA</span>
+                </div>
+                <button class="admin-toggle" id="admin-toggle" onclick="toggleAdminMode()">
+                    🔒 Admin
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="filter-chips">
+                    <button class="filter-chip active" data-category="all">
+                        <span>All Activities</span>
+                    </button>
+                    <button class="filter-chip" data-category="news">
+                        <span class="chip-dot"></span>
+                        <span>Real Estate News</span>
+                    </button>
+                    <button class="filter-chip" data-category="transaction">
+                        <span class="chip-dot"></span>
+                        <span>Brokerage Transaction</span>
+                    </button>
+                    <button class="filter-chip" data-category="development">
+                        <span class="chip-dot"></span>
+                        <span>New Development</span>
+                    </button>
+                    <button class="filter-chip" data-category="acquisition">
+                        <span class="chip-dot"></span>
+                        <span>Acquisition</span>
+                    </button>
+                    <button class="filter-chip" data-category="lease">
+                        <span class="chip-dot"></span>
+                        <span>Lease Activity</span>
+                    </button>
+                    <button class="filter-chip" data-category="portfolio">
+                        <span class="chip-dot"></span>
+                        <span>Portfolio</span>
+                    </button>
+                    <button class="filter-chip" data-category="disposition">
+                        <span class="chip-dot"></span>
+                        <span>Bought-Leased-Sold</span>
+                    </button>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <div class="admin-controls" id="admin-controls">
+                    <button class="admin-btn primary" onclick="startPinMode()">📍 Add Property</button>
+                </div>
+                <div class="results-indicator">
+                    <span class="results-number" id="results-count">0</span> activities
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-style-switcher">
+                    <button class="map-style-btn active" data-style="streets" title="Street Map">
+                        <span class="style-icon">🗺️</span>
+                        <span>Streets</span>
+                    </button>
+                    <button class="map-style-btn" data-style="satellite" title="Satellite View">
+                        <span class="style-icon">🛰️</span>
+                        <span>Satellite</span>
+                    </button>
+                </div>
+                <div class="pin-mode-indicator" id="pin-mode-indicator">
+                    📍 Click on the map to place a pin
+                </div>
+                <div class="map-loading" id="map-loading">Loading map...</div>
+            </div>
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">Portfolio Activity</div>
+                    <div class="sidebar-subtitle">Recent updates in Downtown Kirkland</div>
+                </div>
+                <div class="sidebar-content" id="sidebar-content">
+                    <!-- Property cards will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Detail Overlay -->
+    <div class="property-detail-overlay" id="property-detail-overlay">
+        <button class="detail-back-btn" onclick="closePropertyDetail()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Back to Map</span>
+        </button>
+        <div class="detail-content" id="detail-content">
+            <!-- Content populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Property Form Modal -->
+    <div class="modal-overlay" id="property-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Add New Property</h2>
+                <button class="modal-close" onclick="closePropertyModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="property-form">
+                    <input type="hidden" id="property-id">
+                    <input type="hidden" id="property-lat">
+                    <input type="hidden" id="property-lng">
+
+                    <div class="form-group">
+                        <label class="form-label">Property Name *</label>
+                        <input type="text" class="form-input" id="property-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address *</label>
+                        <input type="text" class="form-input" id="property-address" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" id="property-category" required>
+                                <option value="">Select category...</option>
+                                <option value="news">Real Estate News</option>
+                                <option value="transaction">Brokerage Transaction</option>
+                                <option value="development">New Development</option>
+                                <option value="acquisition">Acquisition</option>
+                                <option value="lease">Lease Activity</option>
+                                <option value="portfolio">Portfolio</option>
+                                <option value="disposition">Bought-Leased-Sold</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="text" class="form-input" id="property-date" placeholder="e.g., January 15, 2026">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Square Footage</label>
+                            <input type="text" class="form-input" id="property-sqft" placeholder="e.g., 12,500">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Price/Value</label>
+                            <input type="text" class="form-input" id="property-price" placeholder="e.g., $4.2M">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Short Description</label>
+                        <textarea class="form-textarea" id="property-description" rows="3"></textarea>
+                        <div class="form-hint">Brief summary for the card view</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Description</label>
+                        <textarea class="form-textarea" id="property-full-description" rows="5"></textarea>
+                        <div class="form-hint">Detailed description for the property detail page. Use double line breaks for paragraphs.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Image URL</label>
+                        <input type="url" class="form-input" id="property-image" placeholder="https://example.com/image.jpg">
+                        <div class="form-hint">Optional: URL to property image</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Internal Notes</label>
+                        <textarea class="form-textarea" id="property-notes" rows="3"></textarea>
+                        <div class="form-hint">Private notes (optional)</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closePropertyModal()">Cancel</button>
+                <button class="modal-btn submit" id="submit-btn" onclick="submitProperty()">
+                    <span id="submit-text">Save Property</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div class="modal-overlay" id="password-modal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Admin Access</h2>
+                <button class="modal-close" onclick="closePasswordModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Enter Admin Password</label>
+                    <input type="password" class="form-input" id="admin-password" placeholder="Password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closePasswordModal()">Cancel</button>
+                <button class="modal-btn submit" onclick="verifyPassword()">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js'></script>
+    <script>
+        // Configuration
+        const API_URL = 'YOUR_WORKER_URL_HERE'; // Replace with your Cloudflare Worker URL
+        const ADMIN_PASSWORD = 'agm2026'; // Change this to your secure password
+
+        // State
+        let currentFilter = 'all';
+        let currentMapStyle = 'streets';
+        let map = null;
+        let markers = [];
+        let activePopup = null;
+        let activeCardId = null;
+        let properties = [];
+        let isAdminMode = false;
+        let isPinMode = false;
+        let tempMarker = null;
+        let editingPropertyId = null;
+
+        // Map styles
+        const mapStyles = {
+            streets: 'mapbox://styles/mapbox/streets-v12',
+            satellite: 'mapbox://styles/mapbox/satellite-streets-v12'
+        };
+
+        // Downtown Kirkland bounds
+        const kirklandBounds = [
+            [-122.2150, 47.6700],
+            [-122.1850, 47.6850]
+        ];
+        const kirklandCenter = [-122.200, 47.676];
+
+        // Mapbox token
+        mapboxgl.accessToken = 'pk.eyJ1IjoibGVhcnktYWdtIiwiYSI6ImNtamRmdDh3ejA2MDczY3E1ZnI3anBwMGEifQ.E0GxXKY9Yk66lG30B2rvNg';
+
+        // Initialize
+        async function init() {
+            await initializeMap();
+            await loadProperties();
+            renderSidebar();
+        }
+
+        // Map initialization
+        async function initializeMap() {
+            const loadingEl = document.getElementById('map-loading');
+            
+            try {
+                map = new mapboxgl.Map({
+                    container: 'map',
+                    style: mapStyles.streets,
+                    center: kirklandCenter,
+                    zoom: 16,
+                    pitch: 0,
+                    maxBounds: kirklandBounds,
+                    minZoom: 14,
+                    maxZoom: 18
+                });
+
+                map.on('load', () => {
+                    loadingEl.style.display = 'none';
+                    addMarkers();
+                });
+
+                map.on('error', () => {
+                    loadingEl.innerHTML = 'Map failed to load.';
+                });
+
+                map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+                // Click handler for pin mode
+                map.on('click', (e) => {
+                    if (isPinMode) {
+                        handleMapClick(e);
+                    } else if (!e.originalEvent.target.closest('.custom-marker')) {
+                        closeAllPopups();
+                        setActiveCard(null);
+                    }
+                });
+
+            } catch (error) {
+                loadingEl.innerHTML = 'Unable to load map.';
+                console.error('Map error:', error);
+            }
+        }
+
+        // Load properties from API
+        async function loadProperties() {
+            try {
+                const response = await fetch(`${API_URL}/properties`);
+                if (response.ok) {
+                    properties = await response.json();
+                } else {
+                    console.error('Failed to load properties');
+                    properties = [];
+                }
+            } catch (error) {
+                console.error('Error loading properties:', error);
+                properties = [];
+            }
+        }
+
+        // Admin mode
+        function toggleAdminMode() {
+            if (isAdminMode) {
+                isAdminMode = false;
+                document.getElementById('admin-toggle').classList.remove('active');
+                document.getElementById('admin-toggle').innerHTML = '🔒 Admin';
+                document.getElementById('admin-controls').classList.remove('active');
+                document.getElementById('sidebar').classList.remove('admin-mode');
+                if (isPinMode) {
+                    cancelPinMode();
+                }
+            } else {
+                document.getElementById('password-modal').classList.add('active');
+            }
+        }
+
+        function verifyPassword() {
+            const password = document.getElementById('admin-password').value;
+            if (password === ADMIN_PASSWORD) {
+                isAdminMode = true;
+                document.getElementById('admin-toggle').classList.add('active');
+                document.getElementById('admin-toggle').innerHTML = '🔓 Admin';
+                document.getElementById('admin-controls').classList.add('active');
+                document.getElementById('sidebar').classList.add('admin-mode');
+                closePasswordModal();
+            } else {
+                alert('Incorrect password');
+            }
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.remove('active');
+            document.getElementById('admin-password').value = '';
+        }
+
+        // Pin mode
+        function startPinMode() {
+            isPinMode = true;
+            document.getElementById('map').classList.add('pin-mode');
+            document.getElementById('pin-mode-indicator').classList.add('active');
+        }
+
+        function cancelPinMode() {
+            isPinMode = false;
+            document.getElementById('map').classList.remove('pin-mode');
+            document.getElementById('pin-mode-indicator').classList.remove('active');
+            if (tempMarker) {
+                tempMarker.remove();
+                tempMarker = null;
+            }
+        }
+
+        function handleMapClick(e) {
+            const { lng, lat } = e.lngLat;
+            
+            // Remove existing temp marker
+            if (tempMarker) {
+                tempMarker.remove();
+            }
+
+            // Create temp marker
+            const el = document.createElement('div');
+            el.className = 'temp-pin-marker';
+            el.innerHTML = '📍';
+
+            tempMarker = new mapboxgl.Marker(el)
+                .setLngLat([lng, lat])
+                .addTo(map);
+
+            // Open property form
+            openPropertyModal(lng, lat);
+            cancelPinMode();
+        }
+
+        // Property modal
+        function openPropertyModal(lng, lat, property = null) {
+            editingPropertyId = property ? property.id : null;
+            
+            document.getElementById('modal-title').textContent = property ? 'Edit Property' : 'Add New Property';
+            document.getElementById('submit-text').textContent = property ? 'Update Property' : 'Save Property';
+            
+            if (property) {
+                document.getElementById('property-id').value = property.id;
+                document.getElementById('property-lat').value = property.lat;
+                document.getElementById('property-lng').value = property.lng;
+                document.getElementById('property-name').value = property.name;
+                document.getElementById('property-address').value = property.address;
+                document.getElementById('property-category').value = property.category;
+                document.getElementById('property-date').value = property.date || '';
+                document.getElementById('property-sqft').value = property.sqft || '';
+                document.getElementById('property-price').value = property.price || '';
+                document.getElementById('property-description').value = property.description || '';
+                document.getElementById('property-full-description').value = property.fullDescription || '';
+                document.getElementById('property-image').value = property.image || '';
+                document.getElementById('property-notes').value = property.notes || '';
+            } else {
+                document.getElementById('property-form').reset();
+                document.getElementById('property-lat').value = lat;
+                document.getElementById('property-lng').value = lng;
+            }
+
+            document.getElementById('property-modal').classList.add('active');
+        }
+
+        function closePropertyModal() {
+            document.getElementById('property-modal').classList.remove('active');
+            document.getElementById('property-form').reset();
+            editingPropertyId = null;
+            if (tempMarker) {
+                tempMarker.remove();
+                tempMarker = null;
+            }
+        }
+
+        // Submit property
+        async function submitProperty() {
+            const form = document.getElementById('property-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-text');
+            submitBtn.disabled = true;
+            submitText.innerHTML = '<span class="loading-spinner"></span>';
+
+            const propertyData = {
+                name: document.getElementById('property-name').value,
+                address: document.getElementById('property-address').value,
+                category: document.getElementById('property-category').value,
+                lat: parseFloat(document.getElementById('property-lat').value),
+                lng: parseFloat(document.getElementById('property-lng').value),
+                date: document.getElementById('property-date').value,
+                sqft: document.getElementById('property-sqft').value,
+                price: document.getElementById('property-price').value,
+                description: document.getElementById('property-description').value,
+                fullDescription: document.getElementById('property-full-description').value,
+                image: document.getElementById('property-image').value,
+                notes: document.getElementById('property-notes').value
+            };
+
+            try {
+                const url = editingPropertyId 
+                    ? `${API_URL}/properties/${editingPropertyId}`
+                    : `${API_URL}/properties`;
+                
+                const method = editingPropertyId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(propertyData)
+                });
+
+                if (response.ok) {
+                    await loadProperties();
+                    addMarkers();
+                    renderSidebar();
+                    closePropertyModal();
+                } else {
+                    alert('Failed to save property');
+                }
+            } catch (error) {
+                console.error('Error saving property:', error);
+                alert('Error saving property');
+            }
+
+            submitBtn.disabled = false;
+            submitText.textContent = editingPropertyId ? 'Update Property' : 'Save Property';
+        }
+
+        // Delete property
+        async function deleteProperty(id) {
+            if (!confirm('Are you sure you want to delete this property?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/properties/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadProperties();
+                    addMarkers();
+                    renderSidebar();
+                } else {
+                    alert('Failed to delete property');
+                }
+            } catch (error) {
+                console.error('Error deleting property:', error);
+                alert('Error deleting property');
+            }
+        }
+
+        // Edit property
+        function editProperty(id) {
+            const property = properties.find(p => p.id === id);
+            if (property) {
+                openPropertyModal(property.lng, property.lat, property);
+            }
+        }
+
+        // Map style switching
+        function switchMapStyle(style) {
+            if (style === currentMapStyle) return;
+            
+            const loadingEl = document.getElementById('map-loading');
+            loadingEl.style.display = 'block';
+            loadingEl.innerHTML = 'Switching view...';
+
+            currentMapStyle = style;
+
+            document.querySelectorAll('.map-style-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.style === style);
+            });
+
+            map.setStyle(mapStyles[style]);
+            map.once('style.load', () => {
+                if (style === 'satellite') {
+                    add3DBuildings();
+                    map.easeTo({
+                        pitch: 60,
+                        bearing: 0,
+                        duration: 1000
+                    });
+                } else {
+                    map.easeTo({
+                        pitch: 0,
+                        bearing: 0,
+                        duration: 1000
+                    });
+                }
+                addMarkers();
+                loadingEl.style.display = 'none';
+            });
+        }
+
+        function add3DBuildings() {
+            const layers = map.getStyle().layers;
+            
+            let firstSymbolId;
+            for (const layer of layers) {
+                if (layer.type === 'symbol') {
+                    firstSymbolId = layer.id;
+                    break;
+                }
+            }
+
+            map.addLayer({
+                'id': '3d-buildings',
+                'source': 'composite',
+                'source-layer': 'building',
+                'filter': ['==', 'extrude', 'true'],
+                'type': 'fill-extrusion',
+                'minzoom': 14,
+                'paint': {
+                    'fill-extrusion-color': '#aaa',
+                    'fill-extrusion-height': [
+                        'interpolate',
+                        ['linear'],
+                        ['zoom'],
+                        14,
+                        0,
+                        14.5,
+                        ['get', 'height']
+                    ],
+                    'fill-extrusion-base': [
+                        'interpolate',
+                        ['linear'],
+                        ['zoom'],
+                        14,
+                        0,
+                        14.5,
+                        ['get', 'min_height']
+                    ],
+                    'fill-extrusion-opacity': 0.7
+                }
+            }, firstSymbolId);
+        }
+
+        // Marker creation
+        function createMarkerElement(category) {
+            const el = document.createElement('div');
+            el.className = `custom-marker ${category}`;
+            
+            const icons = {
+                news: '📰',
+                transaction: '🤝',
+                development: '🏗️',
+                acquisition: '🔑',
+                lease: '📋',
+                portfolio: '🏢',
+                disposition: '💰'
+            };
+            
+            el.innerHTML = icons[category] || '📍';
+            return el;
+        }
+
+        function createPopupContent(property) {
+            return `
+                <div class="map-popup">
+                    <div class="popup-category">
+                        <span class="category-badge ${property.category}">${getCategoryLabel(property.category)}</span>
+                    </div>
+                    <div class="popup-title">${property.name}</div>
+                    <div class="popup-address">${property.address}</div>
+                    ${property.sqft || property.price ? `
+                    <div class="popup-stats">
+                        ${property.sqft ? `
+                        <div class="popup-stat">
+                            <div class="popup-stat-label">Size</div>
+                            <div class="popup-stat-value">${property.sqft} SF</div>
+                        </div>
+                        ` : ''}
+                        ${property.price ? `
+                        <div class="popup-stat">
+                            <div class="popup-stat-label">${property.category === 'lease' ? 'Rate' : 'Value'}</div>
+                            <div class="popup-stat-value">${property.price}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+                    <button class="popup-btn" onclick="viewPropertyDetails(${property.id})">View Details</button>
+                </div>
+            `;
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                news: 'Real Estate News',
+                transaction: 'Brokerage Transaction',
+                development: 'New Development',
+                acquisition: 'Acquisition',
+                lease: 'Lease Activity',
+                portfolio: 'Portfolio',
+                disposition: 'Bought-Leased-Sold'
+            };
+            return labels[category] || category;
+        }
+
+        function addMarkers() {
+            clearMarkers();
+            
+            const filteredProperties = getFilteredProperties();
+            
+            filteredProperties.forEach(property => {
+                const el = createMarkerElement(property.category);
+                
+                const popup = new mapboxgl.Popup({
+                    offset: 25,
+                    closeButton: true,
+                    maxWidth: '300px'
+                }).setHTML(createPopupContent(property));
+
+                const marker = new mapboxgl.Marker(el)
+                    .setLngLat([property.lng, property.lat])
+                    .setPopup(popup)
+                    .addTo(map);
+
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    closeAllPopups();
+                    marker.togglePopup();
+                    activePopup = popup;
+                    setActiveCard(property.id);
+                    scrollToCard(property.id);
+                });
+
+                popup.on('close', () => {
+                    if (activePopup === popup) {
+                        activePopup = null;
+                        setActiveCard(null);
+                    }
+                });
+
+                markers.push(marker);
+            });
+
+            if (markers.length > 0) {
+                const bounds = new mapboxgl.LngLatBounds();
+                markers.forEach(marker => bounds.extend(marker.getLngLat()));
+                map.fitBounds(bounds, { 
+                    padding: 80, 
+                    maxZoom: 17,
+                    duration: 500 
+                });
+            }
+        }
+
+        function clearMarkers() {
+            markers.forEach(marker => marker.remove());
+            markers = [];
+        }
+
+        function closeAllPopups() {
+            markers.forEach(marker => {
+                if (marker.getPopup().isOpen()) {
+                    marker.getPopup().remove();
+                }
+            });
+            activePopup = null;
+        }
+
+        function getFilteredProperties() {
+            if (currentFilter === 'all') return properties;
+            return properties.filter(p => p.category === currentFilter);
+        }
+
+        function setActiveCard(propertyId) {
+            activeCardId = propertyId;
+            document.querySelectorAll('.property-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.id == propertyId);
+            });
+        }
+
+        function scrollToCard(propertyId) {
+            const card = document.querySelector(`.property-card[data-id="${propertyId}"]`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Sidebar rendering
+        function renderSidebar() {
+            const container = document.getElementById('sidebar-content');
+            const filteredProperties = getFilteredProperties();
+            
+            document.getElementById('results-count').textContent = filteredProperties.length;
+
+            if (filteredProperties.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <h3>No Activities Found</h3>
+                        <p>Try selecting a different filter${isAdminMode ? ' or add a new property.' : '.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredProperties.map(property => `
+                <div class="property-card ${activeCardId === property.id ? 'active' : ''}" 
+                     data-id="${property.id}" 
+                     onclick="handleCardClick(${property.id})">
+                    ${isAdminMode ? `
+                    <div class="card-admin-controls">
+                        <button class="card-admin-btn" onclick="event.stopPropagation(); editProperty(${property.id})">Edit</button>
+                        <button class="card-admin-btn delete" onclick="event.stopPropagation(); deleteProperty(${property.id})">Delete</button>
+                    </div>
+                    ` : ''}
+                    <div class="property-card-header">
+                        <div>
+                            <div class="property-name">${property.name}</div>
+                            <div class="property-address">${property.address}</div>
+                        </div>
+                        <span class="category-badge ${property.category}">${getCategoryLabel(property.category)}</span>
+                    </div>
+                    ${property.sqft || property.price ? `
+                    <div class="property-details">
+                        ${property.sqft ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Size</span>
+                            <span class="detail-value">${property.sqft} SF</span>
+                        </div>
+                        ` : ''}
+                        ${property.price ? `
+                        <div class="detail-item">
+                            <span class="detail-label">${property.category === 'lease' ? 'Rate' : 'Value'}</span>
+                            <span class="detail-value">${property.price}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+                    ${property.description ? `
+                    <div class="property-description">${property.description}</div>
+                    ` : ''}
+                    ${property.date ? `
+                    <div class="property-date">📅 ${property.date}</div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function handleCardClick(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (!property) return;
+
+            closeAllPopups();
+
+            const markerIndex = getFilteredProperties().findIndex(p => p.id === propertyId);
+            if (markerIndex !== -1 && markers[markerIndex]) {
+                markers[markerIndex].togglePopup();
+                activePopup = markers[markerIndex].getPopup();
+            }
+
+            map.flyTo({
+                center: [property.lng, property.lat],
+                zoom: 17,
+                duration: 800
+            });
+
+            setActiveCard(propertyId);
+        }
+
+        // Property detail view
+        function viewPropertyDetails(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (!property) return;
+
+            const overlay = document.getElementById('property-detail-overlay');
+            const content = document.getElementById('detail-content');
+
+            const formattedDescription = (property.fullDescription || property.description || '')
+                .split('\n\n')
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            const defaultImage = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=800&fit=crop';
+
+            content.innerHTML = `
+                <div class="detail-hero">
+                    <img class="detail-hero-image" src="${property.image || defaultImage}" alt="${property.name}" onerror="this.src='${defaultImage}'">
+                    <div class="detail-hero-gradient"></div>
+                    <div class="detail-hero-content">
+                        <div class="detail-hero-badge">
+                            <span class="category-badge ${property.category}">${getCategoryLabel(property.category)}</span>
+                        </div>
+                        <h1 class="detail-hero-title">${property.name}</h1>
+                        <div class="detail-hero-address">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            ${property.address}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-body">
+                    ${property.sqft || property.price || property.date ? `
+                    <div class="detail-stats-row">
+                        ${property.sqft ? `
+                        <div class="detail-stat-chip">
+                            <span class="stat-icon">📏</span>
+                            <span class="stat-label">Size</span>
+                            <span class="stat-value">${property.sqft} SF</span>
+                        </div>
+                        ` : ''}
+                        ${property.price ? `
+                        <div class="detail-stat-chip">
+                            <span class="stat-icon">${property.category === 'lease' ? '📊' : '💵'}</span>
+                            <span class="stat-label">${property.category === 'lease' ? 'Rate' : 'Value'}</span>
+                            <span class="stat-value">${property.price}</span>
+                        </div>
+                        ` : ''}
+                        ${property.date ? `
+                        <div class="detail-stat-chip">
+                            <span class="stat-icon">📅</span>
+                            <span class="stat-label">Date</span>
+                            <span class="stat-value">${property.date}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+
+                    ${formattedDescription ? `
+                    <div class="detail-card">
+                        <div class="detail-card-header">
+                            <div>
+                                <div class="detail-card-title">Overview</div>
+                                <div class="detail-card-subtitle">Property description and details</div>
+                            </div>
+                        </div>
+                        <div class="detail-description">
+                            ${formattedDescription}
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <div class="detail-card">
+                        <div class="detail-card-header">
+                            <div>
+                                <div class="detail-card-title">Property Details</div>
+                                <div class="detail-card-subtitle">Key information</div>
+                            </div>
+                        </div>
+                        <div class="detail-info-grid">
+                            ${property.sqft ? `
+                            <div class="detail-info-item">
+                                <span class="detail-info-label">Building Size</span>
+                                <span class="detail-info-value">${property.sqft} SF</span>
+                            </div>
+                            ` : ''}
+                            ${property.price ? `
+                            <div class="detail-info-item">
+                                <span class="detail-info-label">${property.category === 'lease' ? 'Lease Rate' : 'Property Value'}</span>
+                                <span class="detail-info-value">${property.price}</span>
+                            </div>
+                            ` : ''}
+                            ${property.date ? `
+                            <div class="detail-info-item">
+                                <span class="detail-info-label">Activity Date</span>
+                                <span class="detail-info-value">${property.date}</span>
+                            </div>
+                            ` : ''}
+                            <div class="detail-info-item">
+                                <span class="detail-info-label">Location</span>
+                                <span class="detail-info-value">Downtown Kirkland, WA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${property.notes ? `
+                    <div class="detail-card notes">
+                        <div class="detail-card-header">
+                            <div>
+                                <div class="detail-card-title">📝 Internal Notes</div>
+                            </div>
+                        </div>
+                        <div class="detail-notes-content">
+                            ${property.notes}
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <div class="detail-actions">
+                        <button class="detail-action-btn secondary" onclick="closePropertyDetail()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                            </svg>
+                            Back to Map
+                        </button>
+                        <button class="detail-action-btn primary" onclick="viewOnMap(${property.id})">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+                                <line x1="9" y1="3" x2="9" y2="18"></line>
+                                <line x1="15" y1="6" x2="15" y2="21"></line>
+                            </svg>
+                            View on Map
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            overlay.scrollTop = 0;
+        }
+
+        function closePropertyDetail() {
+            const overlay = document.getElementById('property-detail-overlay');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function viewOnMap(propertyId) {
+            closePropertyDetail();
+            setTimeout(() => {
+                handleCardClick(propertyId);
+            }, 300);
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const detailOverlay = document.getElementById('property-detail-overlay');
+                const propertyModal = document.getElementById('property-modal');
+                const passwordModal = document.getElementById('password-modal');
+                
+                if (detailOverlay.classList.contains('active')) {
+                    closePropertyDetail();
+                } else if (propertyModal.classList.contains('active')) {
+                    closePropertyModal();
+                } else if (passwordModal.classList.contains('active')) {
+                    closePasswordModal();
+                } else if (isPinMode) {
+                    cancelPinMode();
+                }
+            }
+        });
+
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                currentFilter = chip.dataset.category;
+                addMarkers();
+                renderSidebar();
+                setActiveCard(null);
+            });
+        });
+
+        document.querySelectorAll('.map-style-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchMapStyle(btn.dataset.style);
+            });
+        });
+
+        // Password modal enter key
+        document.getElementById('admin-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                verifyPassword();
+            }
+        });
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
